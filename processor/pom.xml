@@ -43,7 +43,7 @@
     </dependencies>
 
     <build>
-        <finalName>videoprocessor</finalName>
+        <finalName>fruitprocessor</finalName>
         <plugins>
         <!-- Surefire -->
             <plugin>
@@ -71,7 +71,7 @@
                         <appendAssemblyId>false</appendAssemblyId>
                         <archive>
                             <manifest>
-                                <mainClass>io.github.akurfurst.centroidFinder.VideoProcessor</mainClass>
+                                <mainClass>io.github.akurfurst.centroidFinder.FruitNinjaProcessor</mainClass>
                             </manifest>
                         </archive>
                     </configuration>
