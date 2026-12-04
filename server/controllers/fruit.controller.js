@@ -1,5 +1,5 @@
 import { v4 as generateUUID } from 'uuid';
-import { findJob } from "../services/db.service";
+import { findJob } from "../services/db.service.js";
 
 // Gets the status of the job (almost identical to getJob.js)
 export function getJob(req, res) {
