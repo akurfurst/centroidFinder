@@ -29,6 +29,7 @@ export function getJob(req, res) {
 }
 
 // Runs a frame through the ImageBinner
+// Needs the frame to be in the request
 export function processFrame(req, res) {
     // Create jobId
     const jobId = generateUUID();
@@ -36,8 +37,9 @@ export function processFrame(req, res) {
     if (findJob(jobId) != undefined) {
         res.status(500).send({ message: "Error starting job" });
     }
+
     // Phase 3: Queries
-    // Will be hardcoded for now
+    // Threshold & Color Key will be hardcoded for now
     
     // Job metadata will be different from the videoProcessor
     const jobMetadata = {
