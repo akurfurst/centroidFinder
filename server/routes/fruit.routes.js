@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { processFrame, getJob } from "../controllers/fruit.controller";
+import { processFrame, getJob } from "../controllers/fruit.controller.js";
 
 const fruitRouter = Router();
 
