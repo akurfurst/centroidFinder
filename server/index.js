@@ -9,7 +9,7 @@ const app = express();
 app.use(express.static('public'));
 
 app.use(appRouter);
-app.use("/fruit", fruitRouter);
+app.use("/fruits", fruitRouter);
 app.use("/test", testRouter);
 
 app.listen(PORT, () => {
