@@ -6,6 +6,7 @@ import testRouter from './routes/test.routes.js';
 const PORT = 4002;
 const app = express();
 
+app.use(express.raw({ type: 'image/*', limit: '50mb' }));
 app.use(express.static('public'));
 
 app.use(appRouter);

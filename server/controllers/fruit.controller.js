@@ -1,4 +1,5 @@
-import { v4 as generateUUID } from 'uuid';
+import {spawn} from 'child_process';
+import fs from 'fs';
 import { findJob } from "../services/db.service.js";
 
 // Gets the status of the job (almost identical to getJob.js)
@@ -31,31 +32,36 @@ export function getJob(req, res) {
 // Runs a frame through the ImageBinner
 // Needs the frame to be in the request
 export function processFrame(req, res) {
-    // Create jobId
-    const jobId = generateUUID();
-    // Confirm jobId does not exist
-    if (findJob(jobId) != undefined) {
-        res.status(500).send({ message: "Error starting job" });
-    }
+    //grab image from request
+    const image = req.body;
+    if(!image) return res.status(400).json({error: "No image"});
+    const outputPath = 'temp/fruitResults.csv';
 
-    // Phase 3: Queries
-    // Threshold & Color Key will be hardcoded for now
-    
-    // Job metadata will be different from the videoProcessor
-    const jobMetadata = {
-        id: jobId,
-        status: "processing"
-    }
+    //save image
+    const imagePath = 'temp/fruitImage.png';
+    fs.writeFileSync(imagePath, image);
 
-    try {
-        addJob(jobMetadata);
-    } catch (e) {
-        console.error(`Database Error: ${e}`);
-    }
+    // Run jar
+    const jar = spawn('java', ['-jar', '../processor/target/fruitprocessor.jar', imagePath, outputPath])
 
-    // Run jar with job metadata
-    // Don't have a jar yet
+    jar.on('close', (code) =>{
+        if(code !== 0){
+            console.error(`Jar exited with code ${code}`);
+            return res.status(500).json({error: `Processing failed, code: ${code}`}); 
+        }
+        const csvData = fs.readFileSync(outputPath, 'utf-8');
+        const rows = csvData.toString().split('\n').filter(r => r);
+        const coordinates = rows.map(row => {
+            const [size, x, y] = row.split(',');
+            return {x: parseInt(x), y: parseInt(y)};
+        });
+        console.log(coordinates);
 
-    // Send jobId back in accepted response
-    res.status(202).send({ jobId });
+        return res.status(200).json({coordinates});
+    })
+
+    jar.on('error', (err) => {
+        res.status(500).json({error: "Failed to start processor"});
+    });
+
 }
