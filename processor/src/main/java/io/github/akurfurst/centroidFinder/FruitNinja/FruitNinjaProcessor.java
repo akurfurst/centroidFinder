@@ -30,8 +30,8 @@ public class FruitNinjaProcessor {
 
         //List of colors to search, add new colors here
         List<Integer> colors = new ArrayList<>(List.of(
-            0xEA3322, //red
-            0x449C2F  //green
+            0xFE0000, //red
+            0x009F0B  //green
         ));
 
         //list of groups for each color
