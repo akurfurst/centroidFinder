@@ -38,11 +38,9 @@ public class FruitNinjaProcessor {
         List<Group> groups = new ArrayList<>();
 
         //Search image for each color and add to groups
-        for(int color : colors){
-            ImageBinarizer binarizer = new DistanceImageBinarizer(distanceFinder, color, 10);
-            ImageGroupFinder groupFinder = new BinarizingImageGroupFinder(binarizer, new DfsBinaryGroupFinder());
-            groups.addAll(groupFinder.findConnectedGroups(inputImage));
-        }
+        ImageBinarizer binarizer = new FruitDistanceImageBinarizer(distanceFinder, colors, 10);
+        ImageGroupFinder groupFinder = new BinarizingImageGroupFinder(binarizer, new DfsBinaryGroupFinder());
+        groups.addAll(groupFinder.findConnectedGroups(inputImage));
 
         //write to csv
         try (PrintWriter writer = new PrintWriter(outPath)) {
