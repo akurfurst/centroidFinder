@@ -33,18 +33,19 @@ export function getJob(req, res) {
 // Runs a frame through the ImageBinner
 // Needs the frame to be in the request
 export function processFrame(req, res) {
-    const id = generateUUID();
+    //const id = generateUUID();
     //grab image from request
     const image = req.body;
     if(!image) return res.status(400).json({error: "No image"});
-    const outputPath = `temp/${id}].csv`;
+    const outputPath = `temp/fruitResults.csv`;
+    const bombPath = 'temp/bombResults.csv'
 
     //save image
-    const imagePath = `temp/${id}.png`;
+    const imagePath = `temp/fruitImage.png`;
     fs.writeFileSync(imagePath, image);
 
     // Run jar
-    const jar = spawn('java', ['-jar', '../processor/target/fruitprocessor.jar', imagePath, outputPath])
+    const jar = spawn('java', ['-jar', '../processor/target/fruitprocessor.jar', imagePath, outputPath, bombPath])
 
     jar.on('close', (code) =>{
         if(code !== 0){
@@ -58,12 +59,21 @@ export function processFrame(req, res) {
             const [size, x, y] = row.split(',');
             return {x: parseInt(x), y: parseInt(y)};
         });
-        console.log(coordinates);
+        //console.log(coordinates);
 
-        res.status(200).json({ coordinates });
+        //bomb
+        const bombCsvData = fs.readFileSync(bombPath, 'utf-8');
+        const bombRows = bombCsvData.toString().split('\n').filter(r => r);
+        const bombCoordinates = bombRows.map(row => { 
+            const [size, x, y] = row.split(',');
+            return {x: parseInt(x), y: parseInt(y)};
+        });
+        console.log(bombCoordinates); 
 
-        fs.rmSync(imagePath);
-        fs.rmSync(outputPath);
+        res.status(200).json({ coordinates, bombCoordinates });
+
+        // fs.rmSync(imagePath);
+        // fs.rmSync(outputPath);
 
         return 
     })
